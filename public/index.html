@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Превратите текст встречи в краткое резюме и список задач с цитатами.">
+  <title>Итоги — резюме встречи</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="/favicon.svg" width="38" height="38" alt="">Итоги</div>
+    <nav>
+      <button id="help"><i data-icon="circle-question-mark"></i>Как это работает</button>
+      <span class="divider"></span>
+      <button id="theme" class="icon" aria-label="Переключить тему"><i data-icon="moon"></i></button>
+    </nav>
+  </header>
+  <main>
+    <section id="editor">
+      <div class="intro">
+        <svg class="plane" viewBox="0 0 202 122" fill="none" aria-hidden="true">
+          <path d="M2 91C33 62 77 91 61 108C46 126 36 78 115 56" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 8" stroke-linecap="round"/>
+          <g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M110 36 191 9 170 82 145 57 128 70 129 51Z" fill="var(--plane)"/>
+            <path d="M129 51 191 9 140 52 128 70Z" fill="currentColor"/>
+            <path d="m140 52 6 6M105 15l-6-8M98 25l-12-2M188 72l9 6"/>
+          </g>
+        </svg>
+        <h1>Итоги <span>встречи<svg viewBox="0 0 215 15" aria-hidden="true"><path d="M3 12Q96 -1 212 7Q114 4 22 14Z" fill="currentColor"/></svg></span></h1>
+        <p>Вставьте расшифровку и получите краткое резюме и список задач</p>
+      </div>
+      <form class="card" novalidate>
+        <div class="row heading">
+          <label for="text"><i data-icon="file-text"></i>Текст встречи</label>
+          <button type="button" class="soft" id="sample"><i data-icon="book-open"></i>Вставить пример</button>
+        </div>
+        <textarea id="text" aria-describedby="errors count" spellcheck="false" placeholder="Вставьте сюда текст разговора или заметки со встречи…"></textarea>
+        <div id="errors" role="alert" hidden></div>
+        <div class="row controls">
+          <div class="tools">
+            <span id="count"></span>
+            <button type="button" class="icon" id="clear" title="Очистить текст" aria-label="Очистить текст" hidden><i data-icon="trash-2"></i></button>
+          </div>
+          <button type="submit" class="primary" id="submit"></button>
+        </div>
+      </form>
+      <p class="note"><i data-icon="shield-check"></i><span>Текст обрабатывает OpenAI. Приложение не хранит историю встреч.</span></p>
+    </section>
+    <section id="result" hidden>
+      <div class="row result-top">
+        <button id="edit"><i data-icon="pen-line"></i>Изменить текст</button>
+        <button class="soft" id="new"><i data-icon="plus"></i>Новая встреча</button>
+      </div>
+      <div class="card report">
+        <div class="row">
+          <h1 id="summary-title" tabindex="-1"><i data-icon="sparkles"></i>Резюме встречи</h1>
+          <button id="copy" aria-label="Скопировать итоги"><i data-icon="copy"></i><span>Копировать</span></button>
+        </div>
+        <p id="summary"></p>
+        <h2><i data-icon="list-checks"></i>Задачи <span id="total"></span></h2>
+        <div id="tasks"></div>
+      </div>
+      <p class="note"><i data-icon="quote"></i>Сверьте детали с исходным текстом перед отправкой.</p>
+    </section>
+    <div id="status" role="status" class="sr"></div>
+  </main>
+  <dialog aria-labelledby="modal-title">
+    <div class="row"><h2 id="modal-title"></h2><button class="icon" id="close" aria-label="Закрыть"><i data-icon="x"></i></button></div>
+    <div id="modal-body"></div>
+    <div class="row modal-buttons"><button id="cancel">Отмена</button><button class="primary" id="ok">Понятно</button></div>
+  </dialog>
+</body>
+</html>
