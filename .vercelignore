@@ -1,0 +1,7 @@
+test/
+docs/
+.env*
+README.md
+server/codex.js
+server/index.js
+server/http.js

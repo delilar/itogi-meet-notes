@@ -1,6 +1,11 @@
 import { LIMIT } from './config.js';
 
 const $ = selector => document.querySelector(selector);
+const local = ['127.0.0.1', 'localhost'].includes(location.hostname);
+if (!local) {
+  document.querySelector('.note span').textContent =
+    'Текст отправляется в OpenAI через Vercel AI Gateway. Используйте обезличенные записи.';
+}
 const input = $('#text');
 const form = $('form');
 const dialog = $('dialog');
@@ -50,9 +55,11 @@ function modal(title, paragraphs, action, confirm) {
 $('#close').onclick = $('#cancel').onclick = () => dialog.close();
 $('#help').onclick = () => modal('Как это работает', [
   'Вставьте текст встречи или попробуйте пример. Нажмите «Подвести итоги» или Ctrl + Enter.',
-  'Сервер на вашем компьютере отправит текст модели OpenAI через Codex. Используются лимиты вашей учётной записи.',
+  local
+    ? 'Сервер на вашем компьютере отправит текст модели OpenAI через Codex. Используются лимиты вашей учётной записи.'
+    : 'Сервер передаст текст модели GPT-5 через Vercel AI Gateway. Вход не требуется. У демоверсии есть лимит запросов.',
   'В резюме попадут основные решения. Под каждой задачей можно раскрыть исходную цитату. Если срок или исполнитель не названы, их не будет в списке.',
-  'Приложение не сохраняет текст на диск. После обновления страницы результат исчезнет. Скопируйте его, чтобы поделиться с командой.',
+  'В приложении нет истории встреч. После обновления страницы результат исчезнет. Скопируйте его, чтобы поделиться с командой.',
 ], 'Понятно');
 
 function update() {
@@ -68,6 +75,7 @@ function update() {
 }
 
 function showError(message = '', invalid = false) {
+  $('#preview').hidden = local || invalid || !message;
   $('#errors').hidden = !message;
   $('#errors').replaceChildren(icon('circle-alert'), el('span', message));
   input.setAttribute('aria-invalid', String(invalid));
@@ -123,7 +131,22 @@ function taskRow(task, index) {
   return row;
 }
 
-function showResult({ summary, tasks }) {
+$('#preview').onclick = () => {
+  // Recorded with the local Codex adapter. Never substitute this for a live response.
+  showResult({
+    summary: 'Первую версию договорились выпустить в пятницу.',
+    tasks: [
+      { action: 'Подготовить макет', owner: 'Аня', quote: 'Аня подготовит макет' },
+      { action: 'Проверить форму', owner: 'Борис', quote: 'Борис проверит форму.' }
+    ]
+  }, true);
+};
+
+function showResult({ summary, tasks }, preview = false) {
+  $('#preview-info').hidden = !preview;
+  $('#preview-info p').textContent = preview ? example : '';
+  $('#edit').lastChild.textContent = preview ? 'Вернуться к тексту' : 'Изменить текст';
+  $('#new').hidden = preview;
   $('#summary').textContent = summary;
   $('#total').textContent = tasks.length;
   const empty = 'На встрече не обсуждали задачи.';

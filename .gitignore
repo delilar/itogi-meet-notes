@@ -1,8 +1,9 @@
 node_modules/
 dist/
-.env*
 *.log
-!.env.example
 .openai/
 .codex/
 .DS_Store
+.vercel/
+.env*
+!.env.example

@@ -62,6 +62,9 @@ textarea::placeholder {color:var(--placeholder);opacity:1}
 .note .glyph {width:17px;height:17px}
 .over,#errors {color:var(--danger)}
 #errors {font-size:.92rem;gap:8px;padding:10px 0}
+#preview-info {background:var(--soft);border-radius:16px;padding:18px 22px;margin-bottom:18px}
+#preview-info strong {color:var(--accent)}
+#preview-info p {margin-top:6px}
 .result-top {margin:0 0 16px}
 #result {max-width:840px;margin:auto}
 .report {padding:30px 34px;overflow-wrap:anywhere}

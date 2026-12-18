@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
-import { LIMIT } from '../public/config.js';
+import { parseText, MAX_BYTES } from './input.js';
 import { validateResult } from './meeting.js';
 
 const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html',
@@ -12,13 +12,10 @@ async function readText(req) {
   let size = 0;
   for await (const chunk of req.iterator({ destroyOnReturn: false })) {
     size += chunk.length;
-    if (size > LIMIT * 6 + 100) throw new RangeError();
+    if (size > MAX_BYTES) throw new RangeError();
     chunks.push(chunk);
   }
-  const { text } = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-  if (typeof text !== 'string' || !text.trim()) throw new TypeError();
-  if (text.length > LIMIT) throw new RangeError();
-  return text.trim();
+  return parseText(Buffer.concat(chunks).toString('utf8'));
 }
 
 export function makeServer(analyze, timeout = 90000) {

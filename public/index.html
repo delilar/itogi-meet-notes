@@ -39,6 +39,7 @@
         </div>
         <textarea id="text" aria-describedby="errors count" spellcheck="false" placeholder="Вставьте сюда текст разговора или заметки со встречи…"></textarea>
         <div id="errors" role="alert" hidden></div>
+        <button id="preview" type="button" class="soft" hidden>Посмотреть сохранённый пример</button>
         <div class="row controls">
           <div class="tools">
             <span id="count"></span>
@@ -50,6 +51,10 @@
       <p class="note"><i data-icon="shield-check"></i><span>Текст обрабатывает OpenAI. Приложение не хранит историю встреч.</span></p>
     </section>
     <section id="result" hidden>
+      <div id="preview-info" hidden>
+        <strong>Демонстрация · сохранённый пример</strong>
+        <p></p>
+      </div>
       <div class="row result-top">
         <button id="edit"><i data-icon="pen-line"></i>Изменить текст</button>
         <button class="soft" id="new"><i data-icon="plus"></i>Новая встреча</button>
