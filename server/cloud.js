@@ -64,6 +64,10 @@ export function makeHandler(analyze, timeout = 80000) {
     } catch (error) {
       if (signal.aborted) return reply(504, 'Модель не успела ответить. Попробуйте сократить текст.');
       if (error instanceof GatewayError) {
+        if (error.verificationRequired) {
+          console.warn('AI Gateway status 403: customer_verification_required');
+          return reply(503, 'Для обработки новых встреч владельцу сайта нужно активировать AI Gateway в Vercel. Пока можно посмотреть сохранённый пример.');
+        }
         console.warn('AI Gateway status', error.status);
         if (error.status === 429) return reply(429, 'Модель занята. Повторите через минуту.');
         if (error.status === 402) return reply(503, 'Лимит демонстрации исчерпан. Попробуйте позже.');

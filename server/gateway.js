@@ -2,9 +2,10 @@ import schema from './schema.json' with { type: 'json' };
 import { instructions } from './meeting.js';
 
 export class GatewayError extends Error {
-  constructor(status) {
+  constructor(status, verificationRequired = false) {
     super('Gateway request failed');
     this.status = status;
+    this.verificationRequired = verificationRequired;
   }
 }
 
@@ -32,7 +33,14 @@ export async function summarizeViaGateway(text, token, signal) {
       }
     })
   });
-  if (!response.ok) throw new GatewayError(response.status);
+  if (!response.ok) {
+    // The provider message can contain the owner's private dashboard URL.
+    const error = response.status === 403
+      ? (await response.json().catch(() => null))?.error
+      : null;
+    const needsVerification = [error?.type, error?.code].includes('customer_verification_required');
+    throw new GatewayError(response.status, needsVerification);
+  }
   const { choices } = await response.json();
   const choice = choices?.[0];
   if (choice?.finish_reason !== 'stop' || !choice.message?.content) {

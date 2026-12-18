@@ -56,6 +56,27 @@ test('Ошибки провайдера и выдуманные цитаты н�
   assert.equal((await makeHandler(() => data)(request('Совсем другая встреча.'))).status, 502);
 });
 
+test('Отказ в активации отличается от временного сбоя и не раскрывает ссылку владельца', async t => {
+  const responses = [
+    Response.json({ error: {
+      type: 'customer_verification_required',
+      message: 'Private link https://example.test/owner'
+    } }, { status: 403 }),
+    new Response('Forbidden', { status: 403 })
+  ];
+  t.mock.method(globalThis, 'fetch', async () => responses.shift());
+  const handle = makeHandler(summarizeViaGateway);
+  const post = () => handle(request(text, { 'x-vercel-oidc-token': 'fixture' }));
+  const result = await post();
+  assert.equal(result.status, 503);
+  const { error } = await result.json();
+  assert.match(error, /владельцу сайта/);
+  assert.doesNotMatch(error, /https|Private|Повторите/);
+  const other = await post();
+  assert.equal(other.status, 503);
+  assert.doesNotMatch((await other.json()).error, /активировать/);
+});
+
 test('Шестой запрос за минуту отклоняется, другой посетитель может продолжить', async () => {
   const handle = makeHandler(() => data);
   for (let i = 0; i < 5; i++) assert.equal((await handle(request())).status, 200);
